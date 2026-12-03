@@ -395,6 +395,10 @@ module StateMachines
   # understand this and what the consequences are, setting the
   # +ignore_method_conflicts+ option is a perfectly reasonable workaround.
   #
+  # An integration can silence only the predicate conflicts it expects by
+  # overriding +ignore_method_conflict?+.  Those predicates are still not
+  # defined.
+  #
   # == Integrations
   #
   # By default, state machines are library-agnostic, meaning that they work

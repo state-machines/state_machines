@@ -341,7 +341,7 @@ module StateMachines
     end
 
     def warn_about_method_conflict(method, defined_in)
-      return if StateMachines::Machine.ignore_method_conflicts
+      return if StateMachines::Machine.ignore_method_conflicts || machine.send(:ignore_method_conflict?, method)
 
       warn machine.send(:method_conflict_message, :instance, method, defined_in)
     end

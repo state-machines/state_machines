@@ -29,4 +29,8 @@ class MachineWithoutIntegrationTest < StateMachinesTest
   def test_errors_for_should_be_empty
     assert_equal '', @machine.errors_for(@object)
   end
+
+  def test_should_not_ignore_method_conflicts
+    refute @machine.send(:ignore_method_conflict?, 'parked?')
+  end
 end
