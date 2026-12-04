@@ -3,6 +3,13 @@
 * Drop support to EOL rubies.
 * Support kwargs for ruby 3.0+.
 
+## [0.306.0](https://github.com/state-machines/state_machines/compare/state_machines/v0.305.0...state_machines/v0.306.0) (2026-12-04)
+
+
+### Features
+
+* let integrations claim predicate conflicts ([#193](https://github.com/state-machines/state_machines/issues/193)) ([ac52bb2](https://github.com/state-machines/state_machines/commit/ac52bb280da211c2be0d151d1d7d636e87caff4d))
+
 ## [0.305.0](https://github.com/state-machines/state_machines/compare/state_machines/v0.304.0...state_machines/v0.305.0) (2026-11-17)
 
 
