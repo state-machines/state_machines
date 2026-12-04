@@ -80,6 +80,16 @@ module StateMachines
         check_conflicting_attribute_default
       end
 
+      # Whether a state predicate's conflict with a method the owner class
+      # already defines is expected, such as a Rails enum's.  Returning true
+      # only silences the warning: the predicate is still not defined.
+      #
+      # @param _method [String] the predicate's name, such as "parked?"
+      # @return [Boolean]
+      def ignore_method_conflict?(_method)
+        false
+      end
+
       private
 
       # Gets the default messages that can be used in the machine for invalid
