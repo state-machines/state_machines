@@ -56,6 +56,24 @@ class EventCollectionWithEventsWithTransitionsTest < StateMachinesTest
     ], @events.transitions_for(@object)
   end
 
+  def test_should_not_change_the_given_requirements
+    requirements = { guard: false }
+    @events.transitions_for(@object, requirements)
+
+    assert_equal({ guard: false }, requirements)
+
+    @ignite.can_fire?(@object, requirements)
+
+    assert_equal({ guard: false }, requirements)
+  end
+
+  def test_should_read_the_stored_value_for_every_transition
+    @machine.state :parked, value: -> { Object.new }, if: ->(value) { value != 'idling' }
+    @object.state = 'stored'
+
+    assert_equal %w[stored stored], @events.transitions_for(@object).map(&:from)
+  end
+
   def test_should_filter_valid_transitions_by_from_state
     assert_equal [StateMachines::Transition.new(@object, @machine, :park, :idling, :parked)], @events.transitions_for(@object, from: :idling)
   end

@@ -190,7 +190,8 @@ module StateMachines
     # Event arguments are passed to guard conditions if they accept multiple parameters.
     def transition_for(object, requirements = {}, *event_args)
       StateMachines::OptionsValidator.assert_valid_keys!(requirements, :from, :to, :guard)
-      requirements[:from] = machine.states.match!(object).name unless (custom_from_state = requirements.include?(:from))
+      # Leave the caller's hash alone: it is reused for the next event, which would take :from as custom
+      requirements = { from: machine.states.match!(object).name }.merge(requirements) unless (custom_from_state = requirements.include?(:from))
 
       branches.each do |branch|
         next unless (match = branch.match(object, requirements, event_args))
