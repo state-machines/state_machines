@@ -3,6 +3,13 @@
 * Drop support to EOL rubies.
 * Support kwargs for ruby 3.0+.
 
+## [0.306.1](https://github.com/state-machines/state_machines/compare/state_machines/v0.306.0...state_machines/v0.306.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* read the stored value for every transition of an event collection ([#195](https://github.com/state-machines/state_machines/issues/195)) ([abb454a](https://github.com/state-machines/state_machines/commit/abb454a93232be05c5fe3619fdb8d4eb22ab4602))
+
 ## [0.306.0](https://github.com/state-machines/state_machines/compare/state_machines/v0.305.0...state_machines/v0.306.0) (2026-12-04)
 
 
