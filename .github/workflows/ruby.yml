@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby-version: ['4.0']
+        ruby-version: ['4.0', '4.1']
 
     name: Ruby ${{ matrix.ruby-version }}
     steps:
