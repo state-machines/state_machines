@@ -21,7 +21,7 @@ module StateMachines
       # set *after* the initialize method in case it is dependent on it.
       def define_state_initializer
         define_helper :instance, <<-END_EVAL, __FILE__, __LINE__ + 1
-            def initialize(*)
+            def initialize(*, **)
               self.class.state_machines.initialize_states(self) { super }
             end
         END_EVAL
