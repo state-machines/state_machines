@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
+require_relative 'event_arguments'
+
 module StateMachines
   # Represents a collection of events in a state machine
   class EventCollection < NodeCollection
+    include EventArguments
+
     def initialize(machine) # :nodoc:
       super(machine, index: %i[name qualified_name])
     end
@@ -45,7 +49,8 @@ module StateMachines
     # guards, as when firing the event.
     def valid_for(object, *args, **kwargs)
       requirements, event_args = split_requirements(args, kwargs)
-      match(requirements).select { |event| event.can_fire?(object, requirements, *event_args) }
+      query = requirements.except(:on)
+      match(requirements).select { |event| event.can_fire?(object, query, *event_args) }
     end
 
     # Gets the list of transitions that can be run on the given object.
@@ -89,7 +94,8 @@ module StateMachines
     # guards, as when firing the event.
     def transitions_for(object, *args, **kwargs)
       requirements, event_args = split_requirements(args, kwargs)
-      match(requirements).map { |event| event.transition_for(object, requirements, *event_args) }.compact
+      query = requirements.except(:on)
+      match(requirements).map { |event| event.transition_for(object, query, *event_args) }.compact
     end
 
     # Gets the transition that should be performed for the event stored in the
@@ -155,17 +161,8 @@ module StateMachines
 
     private
 
-    # As Event#split_requirements, but copied since matching deletes :on
-    def split_requirements(args, kwargs)
-      if args.first.is_a?(Hash)
-        [args.first.dup, kwargs.empty? ? args.drop(1) : [*args.drop(1), kwargs]]
-      else
-        [kwargs, args]
-      end
-    end
-
     def match(requirements) # :nodoc:
-      requirements && requirements[:on] ? [fetch(requirements.delete(:on))] : self
+      requirements[:on] ? [fetch(requirements[:on])] : self
     end
   end
 end

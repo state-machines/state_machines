@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'options_validator'
+require_relative 'event_arguments'
 
 module StateMachines
   # An event defines an action that transitions an attribute from one state to
@@ -8,6 +9,7 @@ module StateMachines
   # branches configured for the event.
   class Event
     include MatcherHelpers
+    include EventArguments
 
     # The object instance variable holding the most recent refusal reason per
     # machine and event
@@ -417,15 +419,6 @@ module StateMachines
     private_constant :NON_STATE_KEYS
 
     private
-
-    # Keywords are requirements, unless a leading Hash already gives those
-    def split_requirements(args, kwargs)
-      if args.first.is_a?(Hash)
-        [args.first, kwargs.empty? ? args.drop(1) : [*args.drop(1), kwargs]]
-      else
-        [kwargs, args]
-      end
-    end
 
     # Checks a branch callback's value by type only, so the outcome never
     # depends on which states exist or were declared first
