@@ -142,4 +142,51 @@ class EventGuardArgumentsIntegrationTest < StateMachinesTest
     assert_includes @ship.status_transitions(:emergency_override).map(&:event), :engage_warp
     assert_sm_state(@ship, :impulse, machine_name: :status)
   end
+
+  def test_keywords_after_requirements_are_event_arguments
+    seen = []
+    ship = build_recording_ship(seen)
+
+    assert ship.can_go?({}, :x, force: true)
+    refute_nil ship.go_transition({}, :x, to: :nowhere)
+    assert_equal [:go], ship.state_events({}, :x, force: true)
+    assert_equal 1, ship.state_transitions({}, :x, force: true).size
+    assert ship.can_go?({}, { ok: true })
+    assert ship.go(:x, force: true)
+
+    forced = [:x, { force: true }]
+    assert_equal [forced, [:x, { to: :nowhere }], forced, forced, [{ ok: true }], forced], seen
+  end
+
+  def test_keywords_without_requirements_hash_are_requirements
+    seen = []
+    ship = build_recording_ship(seen)
+
+    assert_equal [:go], ship.state_events(:x, on: :go)
+    assert_equal [[:x]], seen
+    assert_raises(ArgumentError) { ship.can_go?(:x, force: true) }
+  end
+
+  def test_requirements_hash_is_not_modified
+    ship = build_recording_ship([])
+    requirements = { on: :go }.freeze
+
+    assert_equal [:go], ship.state_events(requirements)
+    assert_equal 1, ship.state_transitions(requirements).size
+  end
+
+  private
+
+  def build_recording_ship(seen)
+    Class.new do
+      state_machine :state, initial: :docked do
+        event :go do
+          transition docked: :flying, if: ->(_ship, *args) { seen << args }
+        end
+        event :stop do
+          transition flying: :docked
+        end
+      end
+    end.new
+  end
 end

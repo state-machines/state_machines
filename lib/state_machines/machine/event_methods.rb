@@ -55,7 +55,8 @@ module StateMachines
       # optional set of requirements for determining what transitions are available
       # for the current object, followed by any event arguments the guards
       # should be asked with (or the event arguments on their own, with the
-      # requirements as keywords), matching how the event itself is fired.
+      # requirements as keywords).  Hash or keyword event arguments need the
+      # requirements hash: <tt>can_park?({}, force: true)</tt>.
       # These requirements include:
       # * <tt>:from</tt> - One or more states to transition from.  If none are
       #   specified, then this will be the object's current state.

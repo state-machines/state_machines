@@ -155,15 +155,12 @@ module StateMachines
 
     private
 
-    # A leading Hash is the requirements, as it has always been; anything
-    # else is an event argument, with any requirements given as keywords.
-    # The requirements are copied: matching deletes :on from them, and the
-    # caller's hash is not ours to change.
+    # As Event#split_requirements, but copied since matching deletes :on
     def split_requirements(args, kwargs)
       if args.first.is_a?(Hash)
-        [args.first.merge(kwargs), args[1..] || []]
+        [args.first.dup, kwargs.empty? ? args.drop(1) : [*args.drop(1), kwargs]]
       else
-        [kwargs.dup, args]
+        [kwargs, args]
       end
     end
 

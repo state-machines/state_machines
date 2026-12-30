@@ -193,7 +193,8 @@ module StateMachines
     #
     # Event arguments are passed to guard conditions if they accept multiple parameters.
     # They may follow a requirements hash, or be given on their own (with any
-    # requirements as keywords), matching how the event itself is fired.
+    # requirements as keywords).  Hash or keyword event arguments need the
+    # requirements hash: <tt>transition_for(object, {}, force: true)</tt>.
     def transition_for(object, *args, **kwargs)
       requirements, event_args = split_requirements(args, kwargs)
       StateMachines::OptionsValidator.assert_valid_keys!(requirements, :from, :to, :guard)
@@ -417,13 +418,10 @@ module StateMachines
 
     private
 
-    # Splits a query's arguments into its requirements and the event
-    # arguments for the guards. A leading Hash is the requirements, as it
-    # has always been; anything else is an event argument, with any
-    # requirements given as keywords.
+    # Keywords are requirements, unless a leading Hash already gives those
     def split_requirements(args, kwargs)
       if args.first.is_a?(Hash)
-        [args.first.merge(kwargs), args[1..] || []]
+        [args.first, kwargs.empty? ? args.drop(1) : [*args.drop(1), kwargs]]
       else
         [kwargs, args]
       end
