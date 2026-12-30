@@ -172,8 +172,12 @@ module StateMachines
     # *Note* that this will not take the object context into account.  Although
     # a transition may be possible based on the state machine definition,
     # object-specific behaviors (like validations) may prevent it from firing.
-    def can_fire?(object, requirements = {})
-      !transition_for(object, requirements).nil?
+    # Event arguments may be given after the requirements, as in
+    # <tt>transition_for</tt>, or on their own when there are no requirements:
+    # <tt>can_fire?(object, :emergency_override)</tt> asks the same question
+    # as firing the event with that argument.
+    def can_fire?(object, *args, **kwargs)
+      !transition_for(object, *args, **kwargs).nil?
     end
 
     # Finds and builds the next transition that can be performed on the given
@@ -188,7 +192,10 @@ module StateMachines
     #   conditionals defined for each one.  Default is true.
     #
     # Event arguments are passed to guard conditions if they accept multiple parameters.
-    def transition_for(object, requirements = {}, *event_args)
+    # They may follow a requirements hash, or be given on their own (with any
+    # requirements as keywords), matching how the event itself is fired.
+    def transition_for(object, *args, **kwargs)
+      requirements, event_args = split_requirements(args, kwargs)
       StateMachines::OptionsValidator.assert_valid_keys!(requirements, :from, :to, :guard)
       # Leave the caller's hash alone: it is reused for the next event, which would take :from as custom
       requirements = { from: machine.states.match!(object).name }.merge(requirements) unless (custom_from_state = requirements.include?(:from))
@@ -409,6 +416,18 @@ module StateMachines
     private_constant :NON_STATE_KEYS
 
     private
+
+    # Splits a query's arguments into its requirements and the event
+    # arguments for the guards. A leading Hash is the requirements, as it
+    # has always been; anything else is an event argument, with any
+    # requirements given as keywords.
+    def split_requirements(args, kwargs)
+      if args.first.is_a?(Hash)
+        [args.first.merge(kwargs), args[1..] || []]
+      else
+        [kwargs, args]
+      end
+    end
 
     # Checks a branch callback's value by type only, so the outcome never
     # depends on which states exist or were declared first

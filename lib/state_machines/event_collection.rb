@@ -40,8 +40,12 @@ module StateMachines
     #
     #   vehicle.state = 'idling'
     #   events.valid_for(vehicle)           # => [#<StateMachines::Event name=:park transitions=[:idling => :parked]>]
-    def valid_for(object, requirements = {})
-      match(requirements).select { |event| event.can_fire?(object, requirements) }
+    # Event arguments may follow the requirements, or be given on their own
+    # (with any requirements as keywords); they are passed to each event's
+    # guards, as when firing the event.
+    def valid_for(object, *args, **kwargs)
+      requirements, event_args = split_requirements(args, kwargs)
+      match(requirements).select { |event| event.can_fire?(object, requirements, *event_args) }
     end
 
     # Gets the list of transitions that can be run on the given object.
@@ -80,8 +84,12 @@ module StateMachines
     #
     #   # Search for explicit transitions regardless of the current state
     #   events.transitions_for(vehicle, :from => :parked) # => [#<StateMachines::Transition attribute=:state event=:ignite from="parked" from_name=:parked to="idling" to_name=:idling>]
-    def transitions_for(object, requirements = {})
-      match(requirements).map { |event| event.transition_for(object, requirements) }.compact
+    # Event arguments may follow the requirements, or be given on their own
+    # (with any requirements as keywords); they are passed to each event's
+    # guards, as when firing the event.
+    def transitions_for(object, *args, **kwargs)
+      requirements, event_args = split_requirements(args, kwargs)
+      match(requirements).map { |event| event.transition_for(object, requirements, *event_args) }.compact
     end
 
     # Gets the transition that should be performed for the event stored in the
@@ -146,6 +154,18 @@ module StateMachines
     end
 
     private
+
+    # A leading Hash is the requirements, as it has always been; anything
+    # else is an event argument, with any requirements given as keywords.
+    # The requirements are copied: matching deletes :on from them, and the
+    # caller's hash is not ours to change.
+    def split_requirements(args, kwargs)
+      if args.first.is_a?(Hash)
+        [args.first.merge(kwargs), args[1..] || []]
+      else
+        [kwargs.dup, args]
+      end
+    end
 
     def match(requirements) # :nodoc:
       requirements && requirements[:on] ? [fetch(requirements.delete(:on))] : self

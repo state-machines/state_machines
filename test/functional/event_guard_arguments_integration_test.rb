@@ -126,4 +126,20 @@ class EventGuardArgumentsIntegrationTest < StateMachinesTest
     assert @ship.emergency_warp('omega-3-7', :confirmed)
     assert_sm_state(@ship, :warp, machine_name: :status)
   end
+
+  def test_event_arguments_can_be_asked_about_before_firing
+    @ship.undock
+    @ship.warp_core_temperature = 2000 # Unstable
+
+    # The guards are asked with the same arguments firing would pass them,
+    # whether the arguments stand alone or follow a requirements hash
+    refute @ship.can_engage_warp?
+    assert @ship.can_engage_warp?(:emergency_override)
+    assert @ship.can_engage_warp?({}, :emergency_override)
+    assert @ship.can_engage_warp?(guard: false)
+    refute_nil @ship.engage_warp_transition(:emergency_override)
+    assert_includes @ship.status_events(:emergency_override), :engage_warp
+    assert_includes @ship.status_transitions(:emergency_override).map(&:event), :engage_warp
+    assert_sm_state(@ship, :impulse, machine_name: :status)
+  end
 end

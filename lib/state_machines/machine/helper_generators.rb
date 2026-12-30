@@ -65,14 +65,14 @@ module StateMachines
       # events
       def define_event_helpers
         # Gets the events that are allowed to fire on the current object
-        define_helper(:instance, attribute(:events)) do |machine, object, *args|
-          machine.events.valid_for(object, *args).map(&:name)
+        define_helper(:instance, attribute(:events)) do |machine, object, *args, **kwargs|
+          machine.events.valid_for(object, *args, **kwargs).map(&:name)
         end
 
         # Gets the next possible transitions that can be run on the current
         # object
-        define_helper(:instance, attribute(:transitions)) do |machine, object, *args|
-          machine.events.transitions_for(object, *args)
+        define_helper(:instance, attribute(:transitions)) do |machine, object, *args, **kwargs|
+          machine.events.transitions_for(object, *args, **kwargs)
         end
 
         # Fire an arbitrary event for this machine

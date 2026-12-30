@@ -27,14 +27,14 @@ module StateMachines
       #   transition fails, then a StateMachines::InvalidTransition error will be
       #   raised.  If the last argument is a boolean, it will control whether the
       #   machine's action gets run.
-      # * <tt>can_park?(requirements = {})</tt> - Checks whether the "park" event
+      # * <tt>can_park?(requirements = {}, *event_args)</tt> - Checks whether the "park" event
       #   can be fired given the current state of the object.  This will *not* run
       #   validations or callbacks in ORM integrations.  It will only determine if
       #   the state machine defines a valid transition for the event.  To check
       #   whether an event can fire *and* passes validations, use event attributes
       #   (e.g. state_event) as described in the "Events" documentation of each
       #   ORM integration.
-      # * <tt>park_transition(requirements = {})</tt> -  Gets the next transition
+      # * <tt>park_transition(requirements = {}, *event_args)</tt> -  Gets the next transition
       #   that would be performed if the "park" event were to be fired now on the
       #   object or nil if no transitions can be performed.  Like <tt>can_park?</tt>
       #   this will also *not* run validations or callbacks.  It will only
@@ -53,7 +53,10 @@ module StateMachines
       #
       # The <tt>can_park?</tt> and <tt>park_transition</tt> helpers both take an
       # optional set of requirements for determining what transitions are available
-      # for the current object.  These requirements include:
+      # for the current object, followed by any event arguments the guards
+      # should be asked with (or the event arguments on their own, with the
+      # requirements as keywords), matching how the event itself is fired.
+      # These requirements include:
       # * <tt>:from</tt> - One or more states to transition from.  If none are
       #   specified, then this will be the object's current state.
       # * <tt>:to</tt> - One or more states to transition to.  If none are
