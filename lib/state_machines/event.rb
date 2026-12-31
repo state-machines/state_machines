@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'options_validator'
+require_relative 'event_arguments'
 
 module StateMachines
   # An event defines an action that transitions an attribute from one state to
@@ -8,6 +9,7 @@ module StateMachines
   # branches configured for the event.
   class Event
     include MatcherHelpers
+    include EventArguments
 
     # The object instance variable holding the most recent refusal reason per
     # machine and event
@@ -172,8 +174,12 @@ module StateMachines
     # *Note* that this will not take the object context into account.  Although
     # a transition may be possible based on the state machine definition,
     # object-specific behaviors (like validations) may prevent it from firing.
-    def can_fire?(object, requirements = {})
-      !transition_for(object, requirements).nil?
+    # Event arguments may be given after the requirements, as in
+    # <tt>transition_for</tt>, or on their own when there are no requirements:
+    # <tt>can_fire?(object, :emergency_override)</tt> asks the same question
+    # as firing the event with that argument.
+    def can_fire?(object, *args, **kwargs)
+      !transition_for(object, *args, **kwargs).nil?
     end
 
     # Finds and builds the next transition that can be performed on the given
@@ -188,7 +194,11 @@ module StateMachines
     #   conditionals defined for each one.  Default is true.
     #
     # Event arguments are passed to guard conditions if they accept multiple parameters.
-    def transition_for(object, requirements = {}, *event_args)
+    # They may follow a requirements hash, or be given on their own (with any
+    # requirements as keywords).  Hash or keyword event arguments need the
+    # requirements hash: <tt>transition_for(object, {}, force: true)</tt>.
+    def transition_for(object, *args, **kwargs)
+      requirements, event_args = split_requirements(args, kwargs)
       StateMachines::OptionsValidator.assert_valid_keys!(requirements, :from, :to, :guard)
       # Leave the caller's hash alone: it is reused for the next event, which would take :from as custom
       requirements = { from: machine.states.match!(object).name }.merge(requirements) unless (custom_from_state = requirements.include?(:from))
