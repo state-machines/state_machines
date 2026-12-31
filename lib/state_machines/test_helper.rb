@@ -659,6 +659,8 @@ module StateMachines
         "can_#{_sm_event_method(object, event, machine_name)}?",
         "can_#{event}_#{machine_name}?"
       ]
+      # Not a machine's name, so it may be a namespace: try that first
+      possible_methods.reverse! unless object.class.respond_to?(:state_machines) && object.class.state_machines[machine_name]
 
       can_method = possible_methods.find { |method| object.respond_to?(method) }
       return can_method if can_method

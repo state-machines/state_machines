@@ -41,6 +41,7 @@ class NamespacedEventAssertionsTest < StateMachinesTest
 
   def test_can_transition_accepts_the_namespace_as_machine_name
     assert_sm_can_transition(@house, :disable, machine_name: :alarm)
+    assert_sm_cannot_transition(@house, :enable, machine_name: :alarm)
   end
 
   def test_can_transition_accepts_a_delegator
