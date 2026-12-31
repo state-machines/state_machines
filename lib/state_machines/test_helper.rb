@@ -113,7 +113,7 @@ module StateMachines
     #   assert_sm_transition(user, :activate, :active)                           # Uses default :state machine
     #   assert_sm_transition(user, :activate, :active, machine_name: :status)    # Uses :status machine
     def assert_sm_transition(object, event, expected_state, machine_name: :state, message: nil)
-      object.send("#{event}!")
+      object.send("#{_sm_event_method(object, event, machine_name)}!")
       assert_sm_state(object, expected_state, machine_name: machine_name, message: message)
     end
 
@@ -194,7 +194,7 @@ module StateMachines
     def assert_sm_event_triggers(object, event, machine_name = :state, message = nil)
       machine = object.class.state_machine(machine_name)
       initial_state = machine.read(object, :state)
-      object.send("#{event}!")
+      object.send("#{_sm_event_method(object, event, machine_name)}!")
       state_changed = initial_state != machine.read(object, :state)
       default_message = "Expected event #{event} to trigger state change on #{machine_name}"
 
@@ -205,7 +205,7 @@ module StateMachines
       machine = object.class.state_machine(machine_name)
       initial_state = machine.read(object, :state)
       begin
-        object.send("#{event}!")
+        object.send("#{_sm_event_method(object, event, machine_name)}!")
         state_unchanged = initial_state == machine.read(object, :state)
         default_message = "Expected event #{event} to not trigger state change on #{machine_name}"
 
@@ -390,7 +390,7 @@ module StateMachines
       initial_state = object.send(machine_name)
 
       # Execute event synchronously
-      result = object.send("#{event}!")
+      result = object.send("#{_sm_event_method(object, event, machine_name)}!")
 
       # Verify the state changed by the time the event returned
       final_state = object.send(machine_name)
@@ -423,7 +423,7 @@ module StateMachines
     #   assert_sm_immediate_execution(car, :start)
     def assert_sm_immediate_execution(object, event, machine_name = :state, message = nil)
       initial_state = object.send(machine_name)
-      result = object.send("#{event}!")
+      result = object.send("#{_sm_event_method(object, event, machine_name)}!")
       final_state = object.send(machine_name)
 
       default_message = "Expected immediate execution of '#{event}' to return the performed transition, but it returned #{result.class}"
@@ -644,13 +644,23 @@ module StateMachines
       e
     end
 
+    # The name of the event's method, qualified by the namespace of the given
+    # machine.  Any other name, e.g. a qualified one, is returned as it is.
+    def _sm_event_method(object, event, machine_name)
+      machine = object.class.state_machines[machine_name] if object.class.respond_to?(:state_machines)
+      event_obj = machine.events[event.to_sym] if machine
+      event_obj ? event_obj.qualified_name : event
+    end
+
     # Finds the can_<event>? method for the event, trying both the default and
     # namespaced naming patterns, and raising when neither exists
     def _sm_find_can_method(object, event, machine_name)
       possible_methods = [
-        "can_#{event}?",                    # Default state machine or non-namespaced
-        "can_#{event}_#{machine_name}?"     # Namespaced events
+        "can_#{_sm_event_method(object, event, machine_name)}?",
+        "can_#{event}_#{machine_name}?"
       ]
+      # Not a machine's name, so it may be a namespace: try that first
+      possible_methods.reverse! unless object.class.respond_to?(:state_machines) && object.class.state_machines[machine_name]
 
       can_method = possible_methods.find { |method| object.respond_to?(method) }
       return can_method if can_method
