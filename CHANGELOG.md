@@ -6,6 +6,12 @@
 ## [0.307.0](https://github.com/state-machines/state_machines/compare/state_machines/v0.306.1...state_machines/v0.307.0) (2026-12-31)
 
 
+### Upgrade Notes
+
+* The test helpers now check the machine they are given. Tests that passed by checking an event of another machine will fail ([#200](https://github.com/state-machines/state_machines/issues/200)).
+* `assert_sm_event_triggers` and `refute_sm_event_triggers` raise `ArgumentError` for an unknown machine name instead of defining the machine ([#201](https://github.com/state-machines/state_machines/issues/201)).
+
+
 ### Features
 
 * let can_&lt;event&gt;? and friends ask guards with event arguments ([#198](https://github.com/state-machines/state_machines/issues/198)) ([b590cb4](https://github.com/state-machines/state_machines/commit/b590cb42dfae380b8c434f9f6742fc32dc69dd08))
