@@ -8,6 +8,7 @@
 
 ### Upgrade Notes
 
+* Keywords given to `new` reach the parent's `initialize` as keywords. A parent that takes both a hash and keywords, e.g. `initialize(attributes = {}, **options)`, used to get them as the hash; pass `new({ name: 'x' })` for that ([#197](https://github.com/state-machines/state_machines/issues/197)).
 * The test helpers now check the machine they are given. Tests that passed by checking an event of another machine will fail ([#200](https://github.com/state-machines/state_machines/issues/200)).
 * `assert_sm_event_triggers` and `refute_sm_event_triggers` raise `ArgumentError` for an unknown machine name instead of defining the machine ([#201](https://github.com/state-machines/state_machines/issues/201)).
 
