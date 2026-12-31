@@ -3,6 +3,20 @@
 * Drop support to EOL rubies.
 * Support kwargs for ruby 3.0+.
 
+## [0.307.0](https://github.com/state-machines/state_machines/compare/state_machines/v0.306.1...state_machines/v0.307.0) (2026-12-31)
+
+
+### Features
+
+* let can_&lt;event&gt;? and friends ask guards with event arguments ([#198](https://github.com/state-machines/state_machines/issues/198)) ([b590cb4](https://github.com/state-machines/state_machines/commit/b590cb42dfae380b8c434f9f6742fc32dc69dd08))
+
+
+### Bug Fixes
+
+* check the event of the given machine in the test helpers ([#200](https://github.com/state-machines/state_machines/issues/200)) ([2b2d404](https://github.com/state-machines/state_machines/commit/2b2d404d4cf9239c4795c6a734890a78390a5845))
+* look up the machines behind a delegator in the test helpers ([#201](https://github.com/state-machines/state_machines/issues/201)) ([a078232](https://github.com/state-machines/state_machines/commit/a07823206e7e40de3eec14f0c2c0ceed84c9a046))
+* pass keyword arguments to the parent's initializer ([#197](https://github.com/state-machines/state_machines/issues/197)) ([da7e57c](https://github.com/state-machines/state_machines/commit/da7e57c91fe496350d687c14974d4b788aa62589))
+
 ## [0.306.1](https://github.com/state-machines/state_machines/compare/state_machines/v0.306.0...state_machines/v0.306.1) (2026-12-25)
 
 
