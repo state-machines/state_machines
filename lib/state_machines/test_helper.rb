@@ -44,12 +44,7 @@ module StateMachines
 
       # Handle the case where machine_name doesn't have a corresponding _name method
       unless object.respond_to?(name_method)
-        available_machines = begin
-          object.class.state_machines.keys
-        rescue StandardError
-          []
-        end
-        raise ArgumentError, "No state machine '#{machine_name}' found. Available machines: #{available_machines.inspect}"
+        raise ArgumentError, "No state machine '#{machine_name}' found. Available machines: #{_sm_machines(object).keys.inspect}"
       end
 
       actual = object.send(name_method)
@@ -192,7 +187,7 @@ module StateMachines
     alias assert_sm_transition_not_allowed refute_sm_transition_allowed
 
     def assert_sm_event_triggers(object, event, machine_name = :state, message = nil)
-      machine = object.class.state_machine(machine_name)
+      machine = _sm_find_machine(object, machine_name)
       initial_state = machine.read(object, :state)
       object.send("#{_sm_event_method(object, event, machine_name)}!")
       state_changed = initial_state != machine.read(object, :state)
@@ -202,7 +197,7 @@ module StateMachines
     end
 
     def refute_sm_event_triggers(object, event, machine_name = :state, message = nil)
-      machine = object.class.state_machine(machine_name)
+      machine = _sm_find_machine(object, machine_name)
       initial_state = machine.read(object, :state)
       begin
         object.send("#{_sm_event_method(object, event, machine_name)}!")
@@ -236,7 +231,7 @@ module StateMachines
     end
 
     def assert_sm_callback_executed(object, callback_name, message = nil)
-      callbacks_executed = object.instance_variable_get(:@_sm_callbacks_executed) || []
+      callbacks_executed = _sm_unwrap(object).instance_variable_get(:@_sm_callbacks_executed) || []
       callback_was_executed = callbacks_executed.include?(callback_name)
       default_message = "Expected callback #{callback_name} to be executed"
 
@@ -244,7 +239,7 @@ module StateMachines
     end
 
     def refute_sm_callback_executed(object, callback_name, message = nil)
-      callbacks_executed = object.instance_variable_get(:@_sm_callbacks_executed) || []
+      callbacks_executed = _sm_unwrap(object).instance_variable_get(:@_sm_callbacks_executed) || []
       callback_was_executed = callbacks_executed.include?(callback_name)
       default_message = "Expected callback #{callback_name} to not be executed"
 
@@ -298,7 +293,7 @@ module StateMachines
       triggered_events = []
 
       # Get the state machine
-      machine = object.class.state_machines[machine_name]
+      machine = _sm_machines(object)[machine_name]
       raise ArgumentError, "No state machine found for #{machine_name}" unless machine
 
       # Resolve the names ('crash' is :crash); an unknown event raises IndexError
@@ -465,7 +460,7 @@ module StateMachines
       state_before = machine.read(object, :state)
       result = object.public_send(event_obj.qualified_name)
       state_after = machine.read(object, :state)
-      actual = event_obj.refusal(object)
+      actual = event_obj.refusal(_sm_unwrap(object))
 
       unless result == false
         outcome = result.is_a?(StateMachines::Transition) ? "it transitioned #{result.from_name.inspect} -> #{result.to_name.inspect}" : "it returned #{result.inspect}"
@@ -500,7 +495,7 @@ module StateMachines
     def assert_sm_refusal(object, event, expected_reason, machine_name: :state, message: nil)
       _sm_validate_refusal_reason(expected_reason)
       machine, event_obj = _sm_find_event(object, event, machine_name)
-      actual = event_obj.refusal(object)
+      actual = event_obj.refusal(_sm_unwrap(object))
       default_message = "Expected the last :#{event_obj.qualified_name} on #{machine.name} to be refused for #{expected_reason.inspect}, but #{actual ? "it was refused for #{actual.inspect}" : 'no refusal was recorded'}"
 
       _sm_assert_equal(expected_reason, actual, message || default_message)
@@ -524,7 +519,7 @@ module StateMachines
     #   refute_sm_refusal(vehicle, :ignite)
     def refute_sm_refusal(object, event, machine_name: :state, message: nil)
       machine, event_obj = _sm_find_event(object, event, machine_name)
-      actual = event_obj.refusal(object)
+      actual = event_obj.refusal(_sm_unwrap(object))
       default_message = "Expected no refusal for the last :#{event_obj.qualified_name} on #{machine.name}, but it was refused for #{actual.inspect}"
 
       _sm_assert_nil(actual, message || default_message)
@@ -610,15 +605,29 @@ module StateMachines
       expected.nil? || actual.nil? ? expected.nil? && actual.nil? : expected.to_s == actual.to_s
     end
 
+    # The object behind any delegators, e.g. SimpleDelegator
+    def _sm_unwrap(object)
+      object = object.__getobj__ while object.respond_to?(:__getobj__)
+      object
+    end
+
+    # The machines of the object's class, by name
+    def _sm_machines(object)
+      owner = _sm_unwrap(object).class
+      owner.respond_to?(:state_machines) ? owner.state_machines : {}
+    end
+
+    # Finds the machine, raising when it is missing.  Not with
+    # +state_machine(name)+, which defines a missing machine.
+    def _sm_find_machine(object, machine_name)
+      machines = _sm_machines(object)
+      machines[machine_name] || raise(ArgumentError, "No state machine '#{machine_name}' found. Available machines: #{machines.keys.inspect}")
+    end
+
     # Finds the machine and its event, accepting the plain or the
     # namespace-qualified event name, and raising when either is missing
     def _sm_find_event(object, event, machine_name)
-      machine = object.class.state_machines[machine_name] if object.class.respond_to?(:state_machines)
-      unless machine
-        available = object.class.respond_to?(:state_machines) ? object.class.state_machines.keys : []
-        raise ArgumentError, "No state machine '#{machine_name}' found. Available machines: #{available.inspect}"
-      end
-
+      machine = _sm_find_machine(object, machine_name)
       event_obj = machine.events[event.to_sym] || machine.events[event.to_sym, :qualified_name]
       return [machine, event_obj] if event_obj
 
@@ -647,7 +656,7 @@ module StateMachines
     # The name of the event's method, qualified by the namespace of the given
     # machine.  Any other name, e.g. a qualified one, is returned as it is.
     def _sm_event_method(object, event, machine_name)
-      machine = object.class.state_machines[machine_name] if object.class.respond_to?(:state_machines)
+      machine = _sm_machines(object)[machine_name]
       event_obj = machine.events[event.to_sym] if machine
       event_obj ? event_obj.qualified_name : event
     end
@@ -660,7 +669,7 @@ module StateMachines
         "can_#{event}_#{machine_name}?"
       ]
       # Not a machine's name, so it may be a namespace: try that first
-      possible_methods.reverse! unless object.class.respond_to?(:state_machines) && object.class.state_machines[machine_name]
+      possible_methods.reverse! unless _sm_machines(object)[machine_name]
 
       can_method = possible_methods.find { |method| object.respond_to?(method) }
       return can_method if can_method
