@@ -45,6 +45,18 @@ class EventCollectionWithEventsWithTransitionsTest < StateMachinesTest
     assert_equal [@ignite, @shift_up], @events.valid_for(@object, on: %i[ignite shift_up park])
   end
 
+  def test_should_keep_collection_order_when_filtering_valid_events_by_multiple_events
+    assert_equal [@ignite, @shift_up], @events.valid_for(@object, on: %i[shift_up ignite ignite])
+  end
+
+  def test_should_not_find_valid_events_for_no_events
+    assert_empty @events.valid_for(@object, on: [])
+  end
+
+  def test_should_raise_exception_if_filtering_valid_events_by_unknown_event
+    assert_raises(IndexError) { @events.valid_for(@object, on: %i[ignite invalid]) }
+  end
+
   def test_should_filter_valid_events_by_multiple_requirements
     assert_empty @events.valid_for(@object, from: :idling, to: :first_gear)
   end
@@ -95,6 +107,13 @@ class EventCollectionWithEventsWithTransitionsTest < StateMachinesTest
       StateMachines::Transition.new(@object, @machine, :ignite, :parked, :idling),
       StateMachines::Transition.new(@object, @machine, :shift_up, :parked, :first_gear)
     ], @events.transitions_for(@object, on: %i[ignite park shift_up])
+  end
+
+  def test_should_keep_collection_order_when_filtering_valid_transitions_by_multiple_events
+    assert_equal [
+      StateMachines::Transition.new(@object, @machine, :ignite, :parked, :idling),
+      StateMachines::Transition.new(@object, @machine, :shift_up, :parked, :first_gear)
+    ], @events.transitions_for(@object, on: %i[shift_up ignite])
   end
 
   def test_should_filter_valid_transitions_by_multiple_requirements

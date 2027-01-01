@@ -162,7 +162,11 @@ module StateMachines
     private
 
     def match(requirements) # :nodoc:
-      requirements[:on] ? Array(requirements[:on]).map { |name| fetch(name) }.uniq : self
+      return self unless requirements[:on]
+
+      # Collection order, whatever order the names were given in
+      events = Array(requirements[:on]).map { |name| fetch(name) }
+      select { |event| events.include?(event) }
     end
   end
 end
