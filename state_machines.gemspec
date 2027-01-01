@@ -13,7 +13,6 @@ Gem::Specification.new do |spec|
   spec.license       = 'MIT'
 
   spec.metadata['changelog_uri'] = 'https://github.com/state-machines/state_machines/blob/master/CHANGELOG.md'
-  spec.metadata['homepage_uri'] = spec.homepage
   spec.metadata['source_code_uri'] = spec.homepage
 
   spec.required_ruby_version = '>= 4.0'
