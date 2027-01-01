@@ -3,6 +3,14 @@
 * Drop support to EOL rubies.
 * Support kwargs for ruby 3.0+.
 
+## [0.307.1](https://github.com/state-machines/state_machines/compare/state_machines/v0.307.0...state_machines/v0.307.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* accept an array of events in the :on requirement of valid_for/transitions_for ([#203](https://github.com/state-machines/state_machines/issues/203)) ([fb52a77](https://github.com/state-machines/state_machines/commit/fb52a77a2c1a7141f975ac9c43e62830a8df0fc9))
+* keep collection order when filtering events by an array of :on names ([68f231a](https://github.com/state-machines/state_machines/commit/68f231a36b7dae9eae0c4d5f5a84cdef9b2fc49d))
+
 ## [0.307.0](https://github.com/state-machines/state_machines/compare/state_machines/v0.306.1...state_machines/v0.307.0) (2026-12-31)
 
 
