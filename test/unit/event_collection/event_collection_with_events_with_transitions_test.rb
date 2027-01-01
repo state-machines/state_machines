@@ -41,6 +41,10 @@ class EventCollectionWithEventsWithTransitionsTest < StateMachinesTest
     assert_equal [@ignite], @events.valid_for(@object, on: :ignite)
   end
 
+  def test_should_filter_valid_events_by_multiple_events
+    assert_equal [@ignite, @shift_up], @events.valid_for(@object, on: %i[ignite shift_up park])
+  end
+
   def test_should_filter_valid_events_by_multiple_requirements
     assert_empty @events.valid_for(@object, from: :idling, to: :first_gear)
   end
@@ -84,6 +88,13 @@ class EventCollectionWithEventsWithTransitionsTest < StateMachinesTest
 
   def test_should_filter_valid_transitions_by_event
     assert_equal [StateMachines::Transition.new(@object, @machine, :ignite, :parked, :idling)], @events.transitions_for(@object, on: :ignite)
+  end
+
+  def test_should_filter_valid_transitions_by_multiple_events
+    assert_equal [
+      StateMachines::Transition.new(@object, @machine, :ignite, :parked, :idling),
+      StateMachines::Transition.new(@object, @machine, :shift_up, :parked, :first_gear)
+    ], @events.transitions_for(@object, on: %i[ignite park shift_up])
   end
 
   def test_should_filter_valid_transitions_by_multiple_requirements
