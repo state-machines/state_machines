@@ -162,7 +162,7 @@ module StateMachines
     private
 
     def match(requirements) # :nodoc:
-      requirements[:on] ? [fetch(requirements[:on])] : self
+      requirements[:on] ? Array(requirements[:on]).map { |name| fetch(name) }.uniq : self
     end
   end
 end
