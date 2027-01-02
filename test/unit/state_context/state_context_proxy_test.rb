@@ -18,6 +18,20 @@ class StateContextProxyTest < StateMachinesTest
     assert_equal [:name, options], validation
   end
 
+  def test_should_pass_keyword_arguments_through_to_class
+    @klass.define_singleton_method(:validate_with_keywords) { |*args, **options| [args, options.keys] }
+
+    result = @state_context.validate_with_keywords(:name, { within: 1..5 }, message: 'is missing')
+
+    assert_equal [[:name, { within: 1..5 }], %i[message if]], result
+  end
+
+  def test_should_pass_condition_as_keyword_without_other_options
+    @klass.define_singleton_method(:validate_with_keywords) { |*args, **options| [args, options.keys] }
+
+    assert_equal [[:name], [:if]], @state_context.validate_with_keywords(:name)
+  end
+
   def test_should_pass_block_through_to_class
     options = {}
     proxy_block = -> {}
