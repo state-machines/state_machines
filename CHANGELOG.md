@@ -3,6 +3,13 @@
 * Drop support to EOL rubies.
 * Support kwargs for ruby 3.0+.
 
+## [0.307.2](https://github.com/state-machines/state_machines/compare/state_machines/v0.307.1...state_machines/v0.307.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* pass keyword arguments to class methods called in a state's block ([#205](https://github.com/state-machines/state_machines/issues/205)) ([a768757](https://github.com/state-machines/state_machines/commit/a7687572329b4b9357128fdf9501f461354dc7b3))
+
 ## [0.307.1](https://github.com/state-machines/state_machines/compare/state_machines/v0.307.0...state_machines/v0.307.1) (2027-01-01)
 
 
