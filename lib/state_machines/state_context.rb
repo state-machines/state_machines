@@ -103,13 +103,9 @@ module StateMachines
     end
 
     # Hooks in condition-merging to methods that don't exist in this module
-    def method_missing(*args, &)
+    def method_missing(*args, **keywords, &)
       # Get the configuration
-      if args.last.is_a?(Hash)
-        options = args.last
-      else
-        args << options = {}
-      end
+      options = keywords.empty? && args.last.is_a?(Hash) ? args.last : keywords
 
       # Get any existing condition that may need to be merged
       if_condition = options.delete(:if)
@@ -134,7 +130,7 @@ module StateMachines
 
       # Evaluate the method on the owner class with the condition proxied
       # through
-      machine.owner_class.send(*args, &)
+      machine.owner_class.send(*args, **keywords, &)
     end
   end
 end
